@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SaaSAuth - Secure Modern Authentication{% endblock %}</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="A premium, secure, and modern authentication system for your SaaS application. Built with high security standards and responsive UX.">
+    <meta name="author" content="SaaSAuth">
+    
+    <!-- Google Fonts: Outfit (For Headings) & Inter (For Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#1e0c3e',
+                        },
+                        slate: {
+                            950: '#070a13',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse-slow 8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out infinite 3s',
+                    },
+                    keyframes: {
+                        'pulse-slow': {
+                            '0%, 100%': { transform: 'scale(1)', opacity: 0.15 },
+                            '50%': { transform: 'scale(1.1)', opacity: 0.3 },
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Smooth Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070a13;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-full flex flex-col justify-between selection:bg-brand-600 selection:text-white relative overflow-x-hidden">
+    
+    <!-- Decorative Background Gradients (Glow Meshes) -->
+    <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-600/10 rounded-full blur-[120px] -z-10 pointer-events-none animate-pulse-slow"></div>
+    <div class="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[140px] -z-10 pointer-events-none animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+    <!-- Header / Navigation -->
+    {% include 'navbar.html' %}
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        <!-- Django Messages System -->
+        {% if messages %}
+        <div id="messages-container" class="fixed top-24 right-4 z-50 flex flex-col gap-3 max-w-sm w-full px-4 sm:px-0">
+            {% for message in messages %}
+            <div class="message-alert flex items-start gap-3 p-4 rounded-2xl border shadow-2xl backdrop-blur-lg transition-all duration-500 transform translate-y-0 opacity-100 
+                {% if message.tags == 'success' %}
+                    bg-emerald-950/80 border-emerald-500/30 text-emerald-200
+                {% elif message.tags == 'error' %}
+                    bg-rose-950/80 border-rose-500/30 text-rose-200
+                {% elif message.tags == 'warning' %}
+                    bg-amber-950/80 border-amber-500/30 text-amber-200
+                {% else %}
+                    bg-blue-950/80 border-blue-500/30 text-blue-200
+                {% endif %}" role="alert">
+                
+                <!-- Icon based on message tag -->
+                <span class="flex-shrink-0 mt-0.5">
+                    {% if message.tags == 'success' %}
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="fa-solid fa-circle-xmark text-rose-400 text-lg"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-info text-blue-400 text-lg"></i>
+                    {% endif %}
+                </span>
+                
+                <div class="flex-1 text-sm font-medium leading-relaxed">
+                    {{ message }}
+                </div>
+                
+                <button onclick="dismissAlert(this)" class="text-slate-400 hover:text-slate-200 transition-colors focus:outline-none">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <script>
+            function dismissAlert(button) {
+                const alert = button.closest('.message-alert');
+                alert.classList.add('opacity-0', 'scale-95', 'translate-x-8');
+                setTimeout(() => {
+                    alert.remove();
+                }, 500);
+            }
+            // Auto-dismiss messages after 6 seconds
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(() => {
+                    document.querySelectorAll('.message-alert').forEach(alert => {
+                        alert.classList.add('opacity-0', 'scale-95', 'translate-x-8');
+                        setTimeout(() => alert.remove(), 500);
+                    });
+                }, 6000);
+            });
+        </script>
+        {% endif %}
+
+        {% block content %}
+        <!-- Child templates will inject their content here -->
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/60 backdrop-blur-md py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-shield-halved text-white text-xs"></i>
+                </div>
+                <span class="font-display font-bold text-lg bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">SaaS<span class="text-brand-500">Auth</span></span>
+            </div>
+            <p class="text-sm text-slate-500">
+                &copy; 2026 SaaSAuth, Inc. All rights reserved. Built with precision and security.
+            </p>
+            <div class="flex gap-4 text-slate-400 text-sm">
+                <a href="#" class="hover:text-brand-400 transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-brand-400 transition-colors">Terms of Service</a>
+                <a href="#" class="hover:text-brand-400 transition-colors">Documentation</a>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

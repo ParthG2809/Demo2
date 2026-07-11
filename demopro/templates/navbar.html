@@ -1,0 +1,152 @@
+<!-- Premium Responsive Navbar -->
+<nav class="sticky top-0 z-40 border-b border-slate-900 bg-slate-950/75 backdrop-blur-md transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+            <!-- Logo Section -->
+            <div class="flex items-center">
+                <a href="{% url 'index' %}" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">
+                        <i class="fa-solid fa-shield-halved text-white text-base"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">
+                        SaaS<span class="text-brand-500">Auth</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="{% url 'index' %}" class="text-sm font-medium text-slate-300 hover:text-white transition-colors relative group py-2">
+                    Home
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-500 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#" class="text-sm font-medium text-slate-300 hover:text-white transition-colors relative group py-2">
+                    Features
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-500 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#" class="text-sm font-medium text-slate-300 hover:text-white transition-colors relative group py-2">
+                    Pricing
+                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-500 transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </div>
+
+            <!-- Authentication Controls (Desktop) -->
+            <div class="hidden md:flex items-center gap-4">
+                {% if user.is_authenticated %}
+                    <div class="flex items-center gap-4 pl-4 border-l border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-brand-400 font-semibold font-display shadow-inner">
+                                {{ user.username|slice:":1"|upper }}
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-xs text-slate-400">Signed in as</span>
+                                <span class="text-sm font-semibold text-slate-200">{{ user.username }}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'logout' %}" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all duration-300">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-xs text-slate-400"></i>
+                            Logout
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="flex items-center gap-3">
+                        <a href="{% url 'login' %}" class="text-sm font-medium text-slate-300 hover:text-white px-4 py-2.5 rounded-xl hover:bg-slate-900 transition-colors">
+                            Sign In
+                        </a>
+                        <a href="{% url 'register' %}" class="relative group overflow-hidden px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-lg shadow-brand-500/20 hover:shadow-brand-500/30 transition-all duration-300 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500">
+                            <span class="relative z-10">Get Started</span>
+                            <span class="absolute inset-0 w-full h-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden flex items-center">
+                <button id="mobile-menu-toggle" type="button" class="inline-flex items-center justify-center p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-900 border border-slate-800 focus:outline-none transition-all duration-300" aria-controls="mobile-menu" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <!-- Icon Open (Hamburger) -->
+                    <svg id="hamburger-icon" class="block h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <!-- Icon Close (X) -->
+                    <svg id="close-icon" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="hidden md:hidden border-t border-slate-900 bg-slate-950/95 backdrop-blur-xl" id="mobile-menu">
+        <div class="px-4 pt-4 pb-6 space-y-4">
+            <!-- Nav Links -->
+            <div class="space-y-1">
+                <a href="{% url 'index' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-slate-900 transition-all duration-300">
+                    <i class="fa-solid fa-house text-slate-500 w-5"></i>
+                    Home
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-slate-900 transition-all duration-300">
+                    <i class="fa-solid fa-wand-magic-sparkles text-slate-500 w-5"></i>
+                    Features
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:text-white hover:bg-slate-900 transition-all duration-300">
+                    <i class="fa-solid fa-tags text-slate-500 w-5"></i>
+                    Pricing
+                </a>
+            </div>
+
+            <!-- Auth Status Links -->
+            <div class="pt-4 border-t border-slate-900">
+                {% if user.is_authenticated %}
+                    <div class="px-4 py-3 rounded-xl bg-slate-900/50 border border-slate-800 flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-brand-400 font-semibold font-display shadow-inner">
+                            {{ user.username|slice:":1"|upper }}
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-xs text-slate-500">Signed in as</span>
+                            <span class="text-sm font-semibold text-slate-200">{{ user.username }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'logout' %}" class="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-base font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-800 transition-all duration-300">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                        Logout
+                    </a>
+                {% else %}
+                    <div class="grid grid-cols-2 gap-3">
+                        <a href="{% url 'login' %}" class="flex items-center justify-center px-4 py-3 rounded-xl text-base font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-800 transition-all duration-300">
+                            Sign In
+                        </a>
+                        <a href="{% url 'register' %}" class="flex items-center justify-center px-4 py-3 rounded-xl text-base font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 transition-all duration-300">
+                            Get Started
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggleButton = document.getElementById('mobile-menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const hamburgerIcon = document.getElementById('hamburger-icon');
+        const closeIcon = document.getElementById('close-icon');
+
+        toggleButton.addEventListener('click', () => {
+            const isExpanded = toggleButton.getAttribute('aria-expanded') === 'true';
+            
+            // Toggle expanded attribute
+            toggleButton.setAttribute('aria-expanded', !isExpanded);
+            
+            // Show/Hide menu
+            mobileMenu.classList.toggle('hidden');
+            
+            // Toggle icons
+            hamburgerIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        });
+    });
+</script>
