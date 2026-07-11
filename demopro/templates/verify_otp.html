@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Email - SaaSAuth{% endblock %}
+
+{% block content %}
+<div class="flex-grow flex items-center justify-center py-16 px-4 relative">
+    <!-- Extra background lights inside page -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-brand-500/10 rounded-full blur-[80px] -z-10 pointer-events-none"></div>
+
+    <div class="w-full max-w-md">
+        <!-- Logo Header -->
+        <div class="text-center mb-8">
+            <a href="{% url 'index' %}" class="inline-flex items-center gap-2.5 group mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">
+                    <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                </div>
+                <span class="font-display font-bold text-2xl tracking-tight text-white">SaaS<span class="text-brand-500">Auth</span></span>
+            </a>
+            <h2 class="font-display font-extrabold text-3xl text-white font-display">Verify Email</h2>
+            <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+                We've sent a 6-digit verification code to<br>
+                <span class="text-brand-400 font-semibold select-all">{{ user_email }}</span>
+            </p>
+        </div>
+
+        <!-- Glassmorphism Card Container -->
+        <div class="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-xl shadow-2xl shadow-slate-950/50">
+            <form action="{% url 'verify_otp' %}" method="POST" class="space-y-6" novalidate id="otp-form">
+                {% csrf_token %}
+                
+                <!-- OTP Input Field -->
+                <div>
+                    <label for="otp" class="block text-center text-xs font-semibold text-slate-300 uppercase tracking-wider mb-4">Enter 6-Digit OTP</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-key text-sm"></i>
+                        </span>
+                        <input type="text" name="otp" id="otp" required maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code"
+                            class="block w-full pl-11 pr-4 py-3.5 bg-slate-950/60 border border-slate-800 rounded-2xl text-center text-2xl font-bold tracking-[0.3em] text-slate-200 placeholder-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all duration-300"
+                            placeholder="000000">
+                    </div>
+                    <p class="mt-2 hidden text-center text-xs text-rose-400" id="otp-error">A valid 6-digit OTP code is required</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full relative group overflow-hidden py-4 px-5 rounded-2xl text-sm font-semibold text-white shadow-lg shadow-brand-500/10 hover:shadow-brand-500/25 transition-all duration-300 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500">
+                    <span class="relative z-10 flex items-center justify-center gap-2">
+                        Verify Account
+                        <i class="fa-solid fa-user-check text-xs"></i>
+                    </span>
+                    <span class="absolute inset-0 w-full h-full bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                </button>
+            </form>
+            
+            <!-- Cooldown Timer & Resend Option -->
+            <div class="text-center text-sm text-slate-400 mt-6 pt-2 border-t border-slate-800/40">
+                Didn't receive the code? 
+                <span id="cooldown-container" class="font-semibold text-slate-500 ml-1">
+                    Resend in <span id="timer" class="font-mono">60</span>s
+                </span>
+                <a href="{% url 'resend_otp' %}" id="resend-link" class="hidden font-semibold text-brand-400 hover:text-brand-300 transition-colors ml-1">
+                    Resend Code
+                </a>
+            </div>
+
+            <!-- Back to Sign Up / Sign In -->
+            <div class="mt-6 pt-4 border-t border-slate-800/60 text-center">
+                <a href="{% url 'register' %}" class="text-xs font-semibold text-slate-500 hover:text-slate-300 transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Registration
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('otp-form');
+        const otpInput = document.getElementById('otp');
+        const otpError = document.getElementById('otp-error');
+        const timerEl = document.getElementById('timer');
+        const cooldownContainer = document.getElementById('cooldown-container');
+        const resendLink = document.getElementById('resend-link');
+
+        // Simple OTP validation styling
+        otpInput.addEventListener('input', () => {
+            // Remove non-numeric characters
+            otpInput.value = otpInput.value.replace(/\D/g, '');
+            
+            if (otpInput.value.length === 6) {
+                otpInput.classList.remove('border-slate-800', 'border-rose-500');
+                otpInput.classList.add('border-brand-500');
+            } else {
+                otpInput.classList.remove('border-brand-500');
+                otpInput.classList.add('border-slate-800');
+            }
+        });
+
+        form.addEventListener('submit', (e) => {
+            const val = otpInput.value.trim();
+            if (val.length !== 6 || !/^\d+$/.test(val)) {
+                e.preventDefault();
+                otpInput.classList.add('border-rose-500');
+                otpInput.classList.remove('border-brand-500', 'border-slate-800');
+                otpError.classList.remove('hidden');
+            } else {
+                otpError.classList.add('hidden');
+            }
+        });
+
+        // 60 seconds Cooldown countdown timer
+        let seconds = 60;
+        const countdown = setInterval(() => {
+            seconds--;
+            if (seconds <= 0) {
+                clearInterval(countdown);
+                cooldownContainer.classList.add('hidden');
+                resendLink.classList.remove('hidden');
+            } else {
+                timerEl.textContent = seconds;
+            }
+        }, 1000);
+    });
+</script>
+{% endblock %}
